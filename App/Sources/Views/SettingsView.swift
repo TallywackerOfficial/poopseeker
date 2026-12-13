@@ -3,6 +3,7 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(AppSettings.self) private var settings
     @Environment(StoreService.self) private var store
+    @Environment(\.soundPlayer) private var sound
 
     var body: some View {
         @Bindable var settings = settings
@@ -48,6 +49,10 @@ struct SettingsView: View {
             }
         }
         .navigationTitle("Settings")
+        .onChange(of: settings.soundEnabled) { _, enabled in
+            // A little confirmation that sound is back on (silent switch permitting).
+            if enabled { sound?.play(.tap) }
+        }
     }
 }
 
