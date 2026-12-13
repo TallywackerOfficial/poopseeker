@@ -1,0 +1,32 @@
+# SwiftLint is optional (brew install swiftlint). Not wired into the build yet.
+included:
+  - App/Sources
+  - Packages/PoopsweeperCore/Sources
+  - Packages/PoopsweeperCore/Tests
+excluded:
+  - Packages/PoopsweeperCore/.build
+
+disabled_rules:
+  - todo # TODO(release)/TODO(iap) markers are intentional until App Store prep
+  - trailing_comma
+
+opt_in_rules:
+  - empty_count
+  - first_where
+  - closure_spacing
+  - explicit_init
+  - sorted_imports
+  - unused_import
+
+identifier_name:
+  excluded: [c, i, x, y, id, t0]
+
+line_length:
+  warning: 140
+  error: 200
+
+type_body_length:
+  warning: 400
+
+file_length:
+  warning: 500
