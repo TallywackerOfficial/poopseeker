@@ -3,7 +3,8 @@
 A cozy logic puzzle for iPhone and iPad: your cat's litter box needs cleaning,
 and somewhere in the litter there are surprises. Scoop carefully.
 
-> Status: early scaffolding. Gameplay logic is complete and tested; visuals are placeholders.
+> Status: TestFlight-ready placeholders. Gameplay logic is complete and tested; art and sound are
+> original, code-generated placeholders (see [ASSETS.md](ASSETS.md)) designed to be swapped for commissioned work.
 
 ## How to play
 
@@ -34,13 +35,21 @@ and somewhere in the litter there are surprises. Scoop carefully.
 │   ├── Info.plist
 │   ├── Sources/
 │   │   ├── App/PoopsweeperApp.swift      # @main entry point
+│   │   ├── Art/                          # vector sprites (SwiftUI Shapes), mascot scene, SpriteSlot overrides
 │   │   ├── Models/                       # AppSettings, GameViewModel (@Observable), FeedbackEvent
-│   │   ├── Services/                     # SoundPlayer (placeholder), StoreService (StoreKit 2 stub)
-│   │   ├── Theme/Theme.swift             # placeholder palette
+│   │   ├── Services/                     # SoundPlayer (SoundPlaying protocol), StoreService (StoreKit 2 stub)
+│   │   ├── Theme/                        # Palette (light/dark RGB + WCAG contrast), Theme (adaptive UI colors)
 │   │   └── Views/                        # MainMenu, CustomBox, Game, TopBar, Board, Tile, GameOverOverlay, Settings
-│   └── Resources/
-│       ├── Assets.xcassets               # AppIcon (placeholder), AccentColor, LaunchBackground
-│       └── PrivacyInfo.xcprivacy         # privacy manifest
+│   ├── Resources/
+│   │   ├── Assets.xcassets               # AppIcon (rendered), AccentColor, LaunchBackground
+│   │   ├── Sounds/                       # synthesized .caf sound effects
+│   │   └── PrivacyInfo.xcprivacy         # privacy manifest
+│   └── Tests/                            # app unit tests: palette contrast, sounds, sprites
+├── Art/previews/                   # light/dark sprite review sheets (not shipped)
+├── Tools/
+│   ├── ArtRenderer/                      # renders AppIcon + preview sheets from App/Sources/Art (macOS)
+│   └── Sound/synthesize_sfx.py           # stdlib-only SFX synthesizer → .caf
+├── ASSETS.md                       # every asset, how it was made, license
 ├── Packages/PoopsweeperCore/       # pure Swift game logic: no UIKit/SwiftUI
 │   ├── Sources/PoopsweeperCore/
 │   │   ├── Board.swift, Tile.swift, Coordinate.swift
@@ -49,7 +58,7 @@ and somewhere in the litter there are surprises. Scoop carefully.
 │   │   ├── GameClock.swift               # pausable timer (caller supplies "now")
 │   │   ├── PoopPlacer.swift, SeededGenerator.swift
 │   └── Tests/PoopsweeperCoreTests/       # XCTest suite
-└── .github/workflows/ci.yml        # swift test + iOS Simulator build
+└── .github/workflows/ci.yml        # swift test, iOS Simulator build, app unit tests
 ```
 
 **Design notes**
@@ -67,6 +76,11 @@ and somewhere in the litter there are surprises. Scoop carefully.
 - The app layer is thin: `GameViewModel` (`@Observable`, `@MainActor`) maps gestures to moves and
   emits `FeedbackEvent`s, which `GameView` turns into `.sensoryFeedback` haptics and sounds
   according to `AppSettings`.
+- Sound goes through the `SoundPlaying` protocol, injected as the `\.soundPlayer` environment
+  value (`nil` = silent, the default in previews and tests). The real `SoundPlayer` preloads
+  every effect, checks the Sound Effects setting and uses the `.ambient` session (silent switch).
+- Art is code: sprites are SwiftUI `Shape`s colored from `Palette`, so they are resolution-independent
+  and follow dark mode. Each sprite can be overridden by an asset-catalog image (`SpriteSlot`).
 
 ## Running the tests (no Xcode needed)
 
@@ -79,6 +93,16 @@ Requires a toolchain that ships XCTest, which full Xcode always does. Some Comma
 releases (e.g. 15.3) ship without `XCTest.framework`, so `swift test` fails with
 `error: XCTest not available` even though `swift build` works. If that happens, install Xcode or
 update the Command Line Tools. CI runs the suite on every PR either way.
+
+## Art and sound
+
+See **[ASSETS.md](ASSETS.md)** for the full asset list, provenance, accessibility rules and how to
+swap in commissioned art. To regenerate generated files after editing their sources:
+
+```sh
+Tools/ArtRenderer/render.sh              # AppIcon + Art/previews/*.png (macOS 14+)
+python3 Tools/Sound/synthesize_sfx.py    # App/Resources/Sounds/*.caf (macOS)
+```
 
 ## Building and running the app
 
@@ -96,7 +120,13 @@ update the Command Line Tools. CI runs the suite on every PR either way.
 4. Pick an iPhone or iPad simulator and press ⌘R. To run on a device, set your team under
    *Signing & Capabilities* (or `DEVELOPMENT_TEAM` in `project.yml`).
 
-Command-line build:
+Command-line build and app tests (the tests need a simulator; pick any iPhone):
+
+```sh
+xcodebuild test -project Poopsweeper.xcodeproj -scheme Poopsweeper \
+  -destination 'platform=iOS Simulator,name=iPhone 16'
+```
+
 
 ```sh
 xcodebuild build -project Poopsweeper.xcodeproj -scheme Poopsweeper \
@@ -113,17 +143,17 @@ Search for `TODO(` in the repo.
 
 - Bundle ID `com.example.poopsweeper` and `bundleIdPrefix` in `project.yml`
 - `DEVELOPMENT_TEAM` in `project.yml`
-- AppIcon (currently a generated placeholder)
-- Sound effects (`SoundPlayer` is silent until `.caf` files are added)
+- AppIcon, sprites and sound effects are original, code-generated placeholders, fine for TestFlight.
+  Swap in commissioned work via [ASSETS.md](ASSETS.md) when ready.
 - StoreKit product IDs in `StoreService` (stub; `isEnabled = false`)
 - Privacy policy URL in `SettingsView`
 
 ## Roadmap to the App Store
 
-1. **Art & sound**: commission or create original art (litter textures, scoop animation, cat
-   mascot, app icon set) and original sound effects. Keep everything original; don't borrow the
-   look, icons or sounds of other mine-finding games. Add Dynamic Type and VoiceOver polish, a
-   dark-mode palette, and a short interactive tutorial box.
+1. **Art & sound**: original placeholder art, dark-mode palette, app icon and synthesized SFX are in
+   (see ASSETS.md). Next: commission final art (litter textures, scoop animation, cat mascot) and
+   sound, keeping everything original. Don't borrow the look, icons or sounds of other
+   mine-finding games. Add Dynamic Type and VoiceOver polish and a short interactive tutorial box.
 2. **Game feel**: scoop/flood animations, best times per difficulty, stats, save and resume of
    an in-progress box (core types are already `Codable`), and daily seeded boxes.
 3. **Game Center**: enable the capability, add leaderboards per preset difficulty (best time)
