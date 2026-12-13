@@ -11,9 +11,14 @@ struct GameOverOverlay: View {
             Color.black.opacity(0.25).ignoresSafeArea()
 
             VStack(spacing: 16) {
-                Text(didWin ? "✨🧹✨" : "💩")
-                    .font(.system(size: 56))
-                    .accessibilityHidden(true)
+                Group {
+                    if didWin {
+                        LitterboxScene()
+                    } else {
+                        Sprite(.poopHit) { PoopHitArt() }
+                    }
+                }
+                .frame(width: 96, height: 96)
                 Text(didWin ? "Squeaky Clean!" : "Oops… Poop!")
                     .font(.title.weight(.heavy))
                     .fontDesign(.rounded)

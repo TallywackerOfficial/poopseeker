@@ -17,8 +17,7 @@ struct BoardView: View {
             let size = tileSize(for: proxy.size, rows: board.rows, columns: board.columns)
             ScrollView([.horizontal, .vertical]) {
                 grid(board: board, tileSize: size)
-                    .padding(8)
-                    .background(Theme.boxRim, in: RoundedRectangle(cornerRadius: 14))
+                    .litterboxFrame()
                     .padding()
                     .frame(minWidth: proxy.size.width, minHeight: proxy.size.height)
             }
@@ -32,7 +31,11 @@ struct BoardView: View {
                 HStack(spacing: spacing) {
                     ForEach(0..<board.columns, id: \.self) { column in
                         let coordinate = Coordinate(row: row, column: column)
-                        TileView(appearance: model.game.appearance(at: coordinate), size: tileSize)
+                        TileView(
+                            appearance: model.game.appearance(at: coordinate),
+                            size: tileSize,
+                            variant: Self.litterVariant(row: row, column: column)
+                        )
                             .gesture(
                                 LongPressGesture(minimumDuration: 0.35)
                                     .exclusively(before: TapGesture())
@@ -52,8 +55,13 @@ struct BoardView: View {
         }
     }
 
+    /// A stable, scattered texture choice per tile (no visible stripes or checkerboard).
+    static func litterVariant(row: Int, column: Int) -> Int {
+        (row &* 7 &+ column &* 13 &+ (row ^ column)) % 4
+    }
+
     private func tileSize(for available: CGSize, rows: Int, columns: Int) -> CGFloat {
-        let inset: CGFloat = 48 // outer padding + rim
+        let inset: CGFloat = 64 // outer padding + litterbox rim and floor
         let width = (available.width - inset - spacing * CGFloat(columns - 1)) / CGFloat(columns)
         let height = (available.height - inset - spacing * CGFloat(rows - 1)) / CGFloat(rows)
         return min(max(min(width, height), minimumTile), maximumTile).rounded(.down)

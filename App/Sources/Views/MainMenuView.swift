@@ -24,7 +24,11 @@ struct MainMenuView: View {
                         Button {
                             showingCustomBox = true
                         } label: {
-                            MenuRow(icon: "slider.horizontal.3", title: "Custom Box", subtitle: "Pick your own size")
+                            MenuRow(title: "Custom Box", subtitle: "Pick your own size") {
+                                Image(systemName: "slider.horizontal.3")
+                                    .font(.title2)
+                                    .foregroundStyle(Theme.ink)
+                            }
                         }
                     }
                     .buttonStyle(.plain)
@@ -33,7 +37,7 @@ struct MainMenuView: View {
                 .padding()
                 .frame(maxWidth: .infinity)
             }
-            .background(Theme.tray.ignoresSafeArea())
+            .background(Theme.background.ignoresSafeArea())
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     NavigationLink(value: Route.settings) {
@@ -58,15 +62,15 @@ struct MainMenuView: View {
 
     private var header: some View {
         VStack(spacing: 8) {
-            Text("💩")
-                .font(.system(size: 72))
-                .accessibilityHidden(true)
+            LitterboxScene()
+                .frame(width: 168, height: 168)
             Text("Poopsweeper")
                 .font(.largeTitle.weight(.heavy))
                 .fontDesign(.rounded)
+                .foregroundStyle(Theme.ink)
             Text("Scoop the litter. Dodge the surprises.")
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.inkSecondary)
         }
         .padding(.top, 24)
     }
@@ -78,43 +82,46 @@ private struct DifficultyRow: View {
     var body: some View {
         let c = difficulty.configuration
         MenuRow(
-            icon: icon,
             title: difficulty.displayName,
             subtitle: "\(c.columns) × \(c.rows) box · \(c.poopCount) poops"
-        )
+        ) {
+            icon
+        }
     }
 
-    private var icon: String {
+    @ViewBuilder
+    private var icon: some View {
         switch difficulty {
-        case .kitten: "cat"
-        case .cat: "cat.fill"
-        case .bigCat: "pawprint.fill"
-        case .custom: "slider.horizontal.3"
+        case .kitten: PawArt().padding(4)
+        case .cat: PoopArt()
+        case .bigCat: LitterboxScene(showsSparkles: false)
+        case .custom: Image(systemName: "slider.horizontal.3").font(.title2)
         }
     }
 }
 
-private struct MenuRow: View {
-    let icon: String
+private struct MenuRow<Icon: View>: View {
     let title: String
     let subtitle: String
+    @ViewBuilder var icon: Icon
 
     var body: some View {
         HStack(spacing: 16) {
-            Image(systemName: icon)
-                .font(.title2)
-                .frame(width: 44, height: 44)
-                .background(Theme.litter, in: RoundedRectangle(cornerRadius: 12))
+            icon
+                .padding(6)
+                .frame(width: 52, height: 52)
+                .background(Theme.litter, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.headline)
-                Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
+                Text(title).font(.headline).fontDesign(.rounded).foregroundStyle(Theme.ink)
+                Text(subtitle).font(.subheadline).foregroundStyle(Theme.inkSecondary)
             }
             Spacer()
-            Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+            Image(systemName: "chevron.right").foregroundStyle(Theme.inkSecondary)
         }
-        .padding()
-        .background(.background, in: RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Theme.trayBorder))
+        .padding(14)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.cardBorder, lineWidth: 1.5))
         .contentShape(Rectangle())
     }
 }

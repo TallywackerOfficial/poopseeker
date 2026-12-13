@@ -17,7 +17,7 @@ struct GameView: View {
             TopBarView(model: model)
             BoardView(model: model)
         }
-        .background(Theme.tray.ignoresSafeArea())
+        .background(Theme.background.ignoresSafeArea())
         .overlay {
             if model.game.isFinished {
                 GameOverOverlay(
