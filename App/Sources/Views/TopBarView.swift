@@ -20,7 +20,7 @@ struct TopBarView: View {
                     .font(.title3.weight(.semibold))
                     .foregroundStyle(Theme.ink)
                     .frame(width: 44, height: 44)
-                    .background(Theme.litter, in: Circle())
+                    .background(Theme.chip, in: Circle())
             }
             .accessibilityLabel("New box")
 
@@ -32,12 +32,12 @@ struct TopBarView: View {
                     if model.inputMode == .scoop {
                         Sprite(.scoop) { ScoopArt() }
                     } else {
-                        PawArt(color: .white)
+                        PawArt(color: Theme.card)
                     }
                 }
                 .padding(9)
                 .frame(width: 44, height: 44)
-                .background(model.inputMode == .mark ? Theme.mark : Theme.litter, in: Circle())
+                .background(model.inputMode == .mark ? Theme.mark : Theme.chip, in: Circle())
             }
             .accessibilityLabel(model.inputMode == .scoop ? "Tap mode: scoop" : "Tap mode: mark")
             .accessibilityHint("Switches what a tap does")

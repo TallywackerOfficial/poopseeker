@@ -113,7 +113,7 @@ private struct MenuRow<Icon: View>: View {
             icon
                 .padding(6)
                 .frame(width: 52, height: 52)
-                .background(Theme.litter, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(Theme.chip, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.headline).fontDesign(.rounded).foregroundStyle(Theme.ink)

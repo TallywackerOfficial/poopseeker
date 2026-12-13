@@ -37,3 +37,20 @@ jobs:
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO \
             | tail -n 60
+      - name: App unit tests (palette contrast, sounds, sprites)
+        run: |
+          set -o pipefail
+          # Newest available iOS runtime, first iPhone in it.
+          DEVICE_ID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          ios = sorted((k for k in devices if ".iOS-" in k), key=lambda k: [int(p) for p in k.split(".iOS-")[1].split("-")])
+          print(next(d["udid"] for k in reversed(ios) for d in devices[k] if d["name"].startswith("iPhone")))
+          ')
+          echo "Testing on simulator $DEVICE_ID"
+          xcodebuild test \
+            -project Poopsweeper.xcodeproj \
+            -scheme Poopsweeper \
+            -destination "id=$DEVICE_ID" \
+            CODE_SIGNING_ALLOWED=NO \
+            | tail -n 80

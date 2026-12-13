@@ -15,14 +15,8 @@ enum Theme {
     static let cardBorder = adaptive(\.cardBorder)
     static let ink = adaptive(\.ink)
     static let inkSecondary = adaptive(\.inkSecondary)
-    static let litter = adaptive(\.litterTop)
     static let chip = adaptive(\.trayEdge)
     static let mark = adaptive(\.paw)
-    static let rim = adaptive(\.rimBottom)
-
-    static func numberColor(_ count: Int) -> Color {
-        Color(light: Palette.light.number(count), dark: Palette.dark.number(count))
-    }
 
     private static func adaptive(_ keyPath: KeyPath<Palette, RGB>) -> Color {
         Color(light: Palette.light[keyPath: keyPath], dark: Palette.dark[keyPath: keyPath])
