@@ -6,6 +6,7 @@ struct GameView: View {
     @Environment(AppSettings.self) private var settings
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.soundPlayer) private var sound
     @State private var model: GameViewModel
 
     init(difficulty: Difficulty) {
@@ -23,8 +24,14 @@ struct GameView: View {
                 GameOverOverlay(
                     didWin: model.game.status == .won,
                     elapsed: model.game.elapsed(at: .now),
-                    onPlayAgain: { withAnimation { model.newGame() } },
-                    onMenu: { dismiss() }
+                    onPlayAgain: {
+                        sound?.play(.tap)
+                        withAnimation { model.newGame() }
+                    },
+                    onMenu: {
+                        sound?.play(.tap)
+                        dismiss()
+                    }
                 )
                 .transition(.scale(scale: 0.9).combined(with: .opacity))
             }
@@ -39,8 +46,9 @@ struct GameView: View {
             return trigger.event.sensoryFeedback
         }
         .onChange(of: model.feedback) { _, trigger in
-            guard settings.soundEnabled, let trigger else { return }
-            SoundPlayer.shared.play(trigger.event)
+            // The player checks the Sound Effects setting itself.
+            guard let trigger else { return }
+            sound?.play(trigger.event.soundEffect)
         }
         .onAppear { model.allowsQuestionMarks = settings.questionMarksEnabled }
         .onChange(of: settings.questionMarksEnabled) { _, enabled in model.allowsQuestionMarks = enabled }

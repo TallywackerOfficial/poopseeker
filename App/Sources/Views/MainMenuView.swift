@@ -7,6 +7,7 @@ enum Route: Hashable {
 }
 
 struct MainMenuView: View {
+    @Environment(\.soundPlayer) private var sound
     @State private var path: [Route] = []
     @State private var showingCustomBox = false
 
@@ -20,8 +21,10 @@ struct MainMenuView: View {
                             NavigationLink(value: Route.game(difficulty)) {
                                 DifficultyRow(difficulty: difficulty)
                             }
+                            .simultaneousGesture(TapGesture().onEnded { sound?.play(.tap) })
                         }
                         Button {
+                            sound?.play(.tap)
                             showingCustomBox = true
                         } label: {
                             MenuRow(title: "Custom Box", subtitle: "Pick your own size") {

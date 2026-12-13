@@ -4,6 +4,7 @@ import SwiftUI
 /// Poops remaining · new box · input mode · timer.
 struct TopBarView: View {
     let model: GameViewModel
+    @Environment(\.soundPlayer) private var sound
 
     var body: some View {
         HStack(spacing: 12) {
@@ -12,6 +13,7 @@ struct TopBarView: View {
             Spacer()
 
             Button {
+                sound?.play(.tap)
                 withAnimation { model.newGame() }
             } label: {
                 Image(systemName: "arrow.counterclockwise")
@@ -23,6 +25,7 @@ struct TopBarView: View {
             .accessibilityLabel("New box")
 
             Button {
+                sound?.play(.tap)
                 model.toggleInputMode()
             } label: {
                 Group {
