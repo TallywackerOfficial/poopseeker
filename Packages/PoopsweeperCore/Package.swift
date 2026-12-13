@@ -13,7 +13,7 @@ let package = Package(
     targets: [
         .target(
             name: "PoopsweeperCore",
-            swiftSettings: [.enableExperimentalFeature("StrictConcurrency")]
+            swiftSettings: [.enableUpcomingFeature("StrictConcurrency")]
         ),
         .testTarget(
             name: "PoopsweeperCoreTests",
