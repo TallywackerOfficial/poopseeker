@@ -57,7 +57,12 @@ struct BoardView: View {
 
     /// A stable, scattered texture choice per tile (no visible stripes or checkerboard).
     static func litterVariant(row: Int, column: Int) -> Int {
-        (row &* 7 &+ column &* 13 &+ (row ^ column)) % 4
+        // Small integer hash (multiply-xorshift) so neighbors look random but stay stable.
+        var hash = UInt32(truncatingIfNeeded: row) &* 0x9E37_79B1 ^ UInt32(truncatingIfNeeded: column) &* 0x85EB_CA77
+        hash ^= hash >> 15
+        hash &*= 0x2C1B_3C6D
+        hash ^= hash >> 12
+        return Int(hash % 4)
     }
 
     private func tileSize(for available: CGSize, rows: Int, columns: Int) -> CGFloat {
